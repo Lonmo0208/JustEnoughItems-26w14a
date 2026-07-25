@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -160,27 +160,29 @@ public final class ServerCommandUtil {
 	 * @see GiveCommand#giveItem(CommandSource, ItemInput, Collection, int)
 	 */
 	@SuppressWarnings("JavadocReference")
-	private static void giveToInventory(ServerPlayer entityplayermp, ItemStack itemStack) {
+	private static void giveToInventory(ServerPlayer player, ItemStack itemStack) {
 		ItemStack itemStackCopy = itemStack.copy();
-		boolean flag = entityplayermp.getInventory().add(itemStack);
+		boolean flag = player.getInventory().add(itemStack);
 		if (flag && itemStack.isEmpty()) {
-			itemStack.setCount(1);
-			ItemEntity entityitem = entityplayermp.drop(itemStack, false);
+			ItemStack fakeStack = itemStackCopy.copy();
+			fakeStack.setCount(1);
+			LivingBlock entityitem = LivingBlock.createAt(player.level(), player.blockPosition(), fakeStack);
 			if (entityitem != null) {
-				entityitem.makeFakeItem();
+				entityitem.setOwner(player);
 			}
 
-			entityplayermp.level().playSound(null, entityplayermp.getX(), entityplayermp.getY(), entityplayermp.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, ((entityplayermp.getRandom().nextFloat() - entityplayermp.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
-			entityplayermp.inventoryMenu.broadcastChanges();
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+					SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS,
+					0.2F, ((player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
+			player.inventoryMenu.broadcastChanges();
 		} else {
-			ItemEntity entityitem = entityplayermp.drop(itemStack, false);
+			LivingBlock entityitem = LivingBlock.createAt(player.level(), player.blockPosition(), itemStack);
 			if (entityitem != null) {
-				entityitem.setNoPickUpDelay();
-				entityitem.setTarget(entityplayermp.getUUID());
+				entityitem.setOwner(player);
 			}
 		}
 
-		notifyGive(entityplayermp, itemStackCopy);
+		notifyGive(player, itemStackCopy);
 	}
 
 	private static void notifyGive(ServerPlayer player, ItemStack stack) {

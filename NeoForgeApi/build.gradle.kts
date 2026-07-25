@@ -65,6 +65,13 @@ tasks.assemble {
 	dependsOn(sourcesJar)
 }
 
+repositories {
+	maven {
+		url = uri(rootProject.projectDir.resolve("Neoforge-26w14a"))
+		content { includeGroup("net.neoforged") }
+	}
+}
+
 publishing {
 	publications {
 		register<MavenPublication>("neoforgeApi") {

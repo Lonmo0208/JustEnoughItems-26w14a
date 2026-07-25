@@ -148,6 +148,14 @@ fun Configuration.singleFileContents(): Provider<String> =
 		.map { elements -> elements.single() }
 		.map { it.asFile.readText() }
 
+repositories {
+	maven {
+		url = uri(rootProject.projectDir.resolve("Neoforge-26w14a"))
+		content { includeGroup("net.neoforged") }
+	}
+}
+
+
 dependencies {
 	dependencyProjects.forEach {
 		implementation(it)

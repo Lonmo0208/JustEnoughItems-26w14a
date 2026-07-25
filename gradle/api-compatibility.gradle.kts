@@ -28,6 +28,10 @@ data class ApiCompatibilityModule(
 )
 
 repositories {
+    maven {
+        url = uri(rootProject.projectDir.resolve("Neoforge-26w14a"))
+        content { includeGroup("net.neoforged") }
+    }
     maven("https://maven.neoforged.net/releases") {
         content {
             includeGroup("net.neoforged")
